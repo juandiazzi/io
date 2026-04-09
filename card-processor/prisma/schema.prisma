@@ -1,0 +1,39 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model CardRequest {
+  id             Int      @id @default(autoincrement())
+  requestId      String   @unique @map("request_id") @db.Uuid
+  documentType   String   @map("document_type") @db.VarChar(10)
+  documentNumber String   @map("document_number") @db.VarChar(20)
+  email          String   @db.VarChar(255)
+  age            Int
+  cardType       String   @map("card_type") @db.VarChar(10)
+  currency       String   @db.VarChar(3)
+  status         String   @default("PENDING") @db.VarChar(20)
+  forceError     Boolean  @default(false) @map("force_error")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz
+  card           Card?
+
+  @@map("card_requests")
+}
+
+model Card {
+  id         String      @id @db.Uuid
+  requestId  String      @unique @map("request_id") @db.Uuid
+  cardNumber String      @map("card_number") @db.VarChar(16)
+  expiryDate String      @map("expiry_date") @db.VarChar(7)
+  cvv        String      @db.VarChar(3)
+  createdAt  DateTime    @default(now()) @map("created_at") @db.Timestamptz
+  request    CardRequest @relation(fields: [requestId], references: [requestId])
+
+  @@map("cards")
+}
